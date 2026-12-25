@@ -1,0 +1,35 @@
+name: Render 3D Explainer Video
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system dependencies for Manim
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg
+
+      - name: Install Manim
+        run: pip install manim
+
+      - name: Render Video
+        run: manim -qm scene.py SmartBusExplainer
+
+      - name: Upload MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-bus-explainer-video
+          path: media/videos/scene/720p30/SmartBusExplainer.mp4
